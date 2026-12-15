@@ -1,0 +1,27 @@
+# Regression test list, used by "make regress_all" in sim/vcs and sim/verilator
+# (through ../common/regress.sh).
+#
+# One entry per line, fields separated by '|':
+#   tag | UVM test | seeds | run-time plusargs | compile defines
+# tag      : unique name, used for the log (regress/<tag>_s<seed>.log)
+# plusargs : "-" for none
+# defines  : "-" for the default build; another value builds a separate
+#            simulator for that configuration
+#
+# Clocks: default s_aclk 10 ns, m_aclk 15 ns (write side faster).
+
+# tag                | test                         | seeds      | plusargs                                | defines
+smoke                | axis_fifo_smoke_test         | 1 2 3      | -                                       | -
+fill_drain           | axis_fifo_fill_drain_test    | 1 2        | -                                       | -
+fill_drain_fast_rd   | axis_fifo_fill_drain_test    | 3          | +S_PERIOD_PS=25000 +M_PERIOD_PS=6000    | -
+backpressure         | axis_fifo_backpressure_test  | 1 2 3      | -                                       | -
+stream               | axis_fifo_stream_test        | 1 2        | -                                       | -
+stream_slow_wr       | axis_fifo_stream_test        | 3          | +S_PERIOD_PS=40000 +M_PERIOD_PS=10000   | -
+reset                | axis_fifo_reset_test         | 1 2 3 4    | -                                       | -
+random               | axis_fifo_random_test        | 1 2 3 4 5  | -                                       | -
+random_fast_rd       | axis_fifo_random_test        | 6 7        | +S_PERIOD_PS=20000 +M_PERIOD_PS=7000    | -
+random_same_clk      | axis_fifo_random_test        | 8 9        | +S_PERIOD_PS=10000 +M_PERIOD_PS=10000   | -
+random_4to1          | axis_fifo_random_test        | 10         | +S_PERIOD_PS=4000 +M_PERIOD_PS=16000    | -
+side_smoke           | axis_fifo_smoke_test         | 1          | -                                       | +define+AXIS_SIDEBAND
+side_random          | axis_fifo_random_test        | 1 2        | -                                       | +define+AXIS_SIDEBAND
+side_reset           | axis_fifo_reset_test         | 1          | -                                       | +define+AXIS_SIDEBAND

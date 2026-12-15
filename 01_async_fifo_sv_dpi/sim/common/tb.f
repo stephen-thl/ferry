@@ -1,0 +1,9 @@
+../../hvl/dpi/fifo_model_pkg.sv
+../../hvl/sv/wr_if.sv
+../../hvl/sv/rd_if.sv
+../../hvl/sv/wr_transaction.sv
+../../hvl/sv/rd_transaction.sv
+../../hvl/sv/wr_monitor.sv
+../../hvl/sv/rd_monitor.sv
+../../hvl/sv/scoreboard.sv
+../../hvl/sv/tb_top.sv
