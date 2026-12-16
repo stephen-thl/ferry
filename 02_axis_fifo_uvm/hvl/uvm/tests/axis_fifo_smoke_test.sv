@@ -1,11 +1,11 @@
-//----------------------------------------------------
-// File    : axis_fifo_smoke_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_smoke_test: first end-to-end check
+// -----------------------------------------------------------------------------
 // First check that the whole environment works end to end:
 //   1. one 4-beat packet, counting data, sink always ready
 //   2. 20 random packets of 1..2*DEPTH beats, source idle 30 %,
 //      sink ready 70 % (so the FIFO fills and empties)
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_smoke_test extends axis_fifo_base_test;
 

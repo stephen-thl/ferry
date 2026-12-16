@@ -1,17 +1,18 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO
-// File    : tb_top.sv
-//----------------------------------------------------
+`timescale 1ns/1ps
+
+// -----------------------------------------------------------------------------
+// tb_top: directed tests, scoreboard checks data and flags
+// -----------------------------------------------------------------------------
 // Directed tests for the async FIFO. The tests only drive stimulus; data
 // and all four flags are checked by the scoreboard. Flags during and right
 // after reset are checked here, because the scoreboard skips reset.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 module tb_top;
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Parameters
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     parameter DATASIZE   = 8;
     parameter ADDRSIZE   = 4;
     parameter FIFO_DEPTH = 1 << ADDRSIZE;
@@ -19,9 +20,9 @@ module tb_top;
     parameter WCLK_PERIOD = 10ns;  // 100 MHz
     parameter RCLK_PERIOD = 15ns;  // ~67 MHz
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Signals
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     logic                wclk, winc;
     logic                rclk, rinc;
     logic [DATASIZE-1:0] wdata;
@@ -33,9 +34,9 @@ module tb_top;
 
     int err_cnt;
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Interfaces and DUT
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     wr_if #(.DATASIZE(DATASIZE)) wr_if_inst (.wclk(wclk), .wrst_n(wrst_n));
     rd_if #(.DATASIZE(DATASIZE)) rd_if_inst (.rclk(rclk), .rrst_n(rrst_n));
 
@@ -62,9 +63,9 @@ module tb_top;
     assign wr_if_inst.wdata = wdata;
     assign rd_if_inst.rinc  = rinc;
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Testbench components: monitors -> mailboxes -> scoreboard
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     mailbox #(wr_transaction) wr_txn_mail;
     mailbox #(rd_transaction) rd_txn_mail;
 
@@ -87,9 +88,9 @@ module tb_top;
         join
     end
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Clocks
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     initial begin
         wclk = 0;
         forever #(WCLK_PERIOD/2) wclk = ~wclk;
@@ -100,24 +101,33 @@ module tb_top;
         forever #(RCLK_PERIOD/2) rclk = ~rclk;
     end
 
-    //--------------------------------------------------
-    // Waveform: FSDB with +define+FSDB (VCS + Verdi), otherwise VCD.
-    // +NO_WAVE skips it.
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
+    // Waveform: FSDB with +define+FSDB (VCS + Verdi), VCD with +define+VCD
+    // (Verilator + Surfer). +NO_WAVE skips the dump; +WAVEFILE=<name> sets the
+    // file (default tb.fsdb / tb.vcd).
+    // -------------------------------------------------------------------------
     initial begin
+        string wavefile;
         if (!$test$plusargs("NO_WAVE")) begin
 `ifdef FSDB
-            $fsdbDumpvars();
-`else
-            $dumpfile("tb.vcd");
-            $dumpvars(0);
+            if (!$value$plusargs("WAVEFILE=%s", wavefile)) begin
+                wavefile = "tb.fsdb";
+            end
+            $fsdbDumpfile(wavefile);
+            $fsdbDumpvars(0, tb_top, "+all");
+`elsif VCD
+            if (!$value$plusargs("WAVEFILE=%s", wavefile)) begin
+                wavefile = "tb.vcd";
+            end
+            $dumpfile(wavefile);
+            $dumpvars(0, tb_top);
 `endif
         end
     end
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Main test
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     initial begin
         err_cnt = 0;
 
@@ -151,9 +161,9 @@ module tb_top;
         $finish;
     end
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Helper tasks
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
 
     // Assert both resets, then release them
     task automatic reset_fifo();
@@ -225,34 +235,37 @@ module tb_top;
         end
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 1: fill from empty (EMPTY -> ALMOST FULL at 12 -> FULL at 16)
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_filling_empty_fifo();
         $display("\n===== TEST 1 : FIFO EMPTY AND FILLED =====");
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             write_fifo($random);
+        end
         $display("[    TB] %0d writes done, FIFO full", FIFO_DEPTH);
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 2: fill, then drain (FULL -> ALMOST EMPTY at 4 -> EMPTY)
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_emptying_full_fifo();
         $display("\n===== TEST 2 : FIFO FULL AND EMPTIED =====");
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             write_fifo($random);
+        end
 
         repeat (3) @(posedge rclk);  // write pointer reaches the read side
 
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             read_fifo();
+        end
         $display("[    TB] %0d reads done, FIFO empty", FIFO_DEPTH);
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 3: simultaneous write (10 ns) and read (15 ns) of 4 * DEPTH words
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_simultaneous_write_read();
         $display("\n===== TEST 3 : SIMULTANEOUS WRITE AND READ =====");
         fork
@@ -261,33 +274,36 @@ module tb_top;
         join
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 4: write N then read N, for N = 1 .. DEPTH
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_write_then_read();
         $display("\n===== TEST 4 : WRITE THEN READ =====");
         for (int n = 1; n <= FIFO_DEPTH; n++) begin
             reset_fifo();
             $display("[    TB] Testing N = %0d", n);
 
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++) begin
                 write_fifo($random);
+            end
             repeat (3) @(posedge rclk);
 
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < n; i++) begin
                 read_fifo();
+            end
             repeat (3) @(posedge rclk);  // let empty settle
         end
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 5: a write while full must be rejected (the scoreboard checks
     // that the extra word never comes out)
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_write_when_full();
         $display("\n===== TEST 5 : WRITE WHEN FULL =====");
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             write_fifo($random);
+        end
         wait (wr_if_inst.wfull);
 
         $display("[    TB] FIFO is FULL, attempting one extra write");
@@ -299,15 +315,16 @@ module tb_top;
         winc  = 1'b0;
 
         repeat (3) @(posedge rclk);
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             read_fifo();
+        end
         $display("[    TB] FIFO drained after the rejected write");
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 6: a read while empty must be rejected (the scoreboard reports
     // any read it did not expect)
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_read_when_empty();
         $display("\n===== TEST 6 : READ WHEN EMPTY =====");
         wait (rd_if_inst.rempty);
@@ -319,15 +336,16 @@ module tb_top;
         @(negedge rclk);
         rinc = 1'b0;
 
-        for (int i = 0; i < FIFO_DEPTH; i++)
+        for (int i = 0; i < FIFO_DEPTH; i++) begin
             write_fifo($random);
+        end
         $display("[    TB] FIFO refilled after the rejected read");
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Test 7: reset during traffic; afterwards empty is set and full /
     // almost_full are clear
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task automatic test_reset_during_traffic();
         $display("\n===== TEST 7 : RESET DURING TRAFFIC =====");
 
@@ -368,9 +386,9 @@ module tb_top;
         end
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Flags during reset
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     a_wflags_reset: assert property (
         @(posedge wclk) !wrst_n |-> (!wr_if_inst.wfull && !wr_if_inst.almost_full)
     ) else begin

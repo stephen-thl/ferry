@@ -23,11 +23,11 @@ DPI-C (or an SV queue model, or both cross-checked).
 │   │   └── fifo_model_pkg.sv
 │   └── sv/                     Testbench
 │       ├── wr_if.sv            write / read interfaces
-│       ├── rd_if.sv                  
+│       ├── rd_if.sv
 │       ├── wr_transaction.sv
 │       ├── rd_transaction.sv
 │       ├── wr_monitor.sv       monitors -> mailboxes
-│       ├── rd_monitor.sv        
+│       ├── rd_monitor.sv
 │       ├── scoreboard.sv       reference model, data + all four flag checks
 │       └── tb_top.sv           stimulus, tests 1-7, assertions
 └── sim/

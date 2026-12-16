@@ -38,7 +38,7 @@ WAVE   = tb.vcd
 SRCS   = $(wildcard ../../hdl/*.sv ../../hvl/*/*.sv ../../hvl/dpi/*.c)
 
 VL_FLAGS = --binary --timing --trace -j 0 -Wno-fatal -Wno-lint -Wno-style \
-           --timescale 1ns/10ps +define+BUG_INJECT $(DEFINES)
+           --timescale 1ns/1ps +define+VCD +define+BUG_INJECT $(DEFINES)
 
 RUN_ARGS = +verilator+error+limit+100000 +REF_MODEL=$(REF_MODEL) \
            +LOG_LEVEL=$(LOG_LEVEL) $(PLUSARGS)
@@ -53,7 +53,7 @@ $(BIN): $(SRCS) $(COMMON)/rtl.f $(COMMON)/tb.f
 	    || (tail -30 compile.log; exit 1)
 
 sim: $(BIN)
-	@$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE) > sim.log 2>&1; \
+	@$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE,+WAVEFILE=$(WAVE)) > sim.log 2>&1; \
 	grep "SCB\] [0-9]* reads" sim.log; \
 	grep -q "TEST PASSED" sim.log && echo ">>> PASS (REF_MODEL=$(REF_MODEL))" \
 	    || (echo ">>> FAIL (REF_MODEL=$(REF_MODEL)), see sim.log"; exit 1)

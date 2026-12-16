@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_fifo_reset_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_reset_test: reset in the middle of traffic
+// -----------------------------------------------------------------------------
 // Reset in the middle of traffic (both sides together, as the DUT
 // expects). Whatever is inside the FIFO is lost; the scoreboard drops it
 // from the model on the reset, and everything sent afterwards must come
@@ -15,7 +15,7 @@
 // sequence goes on with its next packet after the reset. Steps 1-3 send
 // fixed-length packets and set scb.expect_pkt_len, so the scoreboard checks
 // that the first packet out after each reset is a whole packet.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_reset_test extends axis_fifo_base_test;
 
@@ -54,8 +54,9 @@ class axis_fifo_reset_test extends axis_fifo_base_test;
         fork
             send_packets(.n_packets(10), .min_len(7), .max_len(7), .idle_pct(20));
         join_none
-        if (!std::randomize(wait_cycles) with { wait_cycles inside {[20:120]}; })
+        if (!std::randomize(wait_cycles) with { wait_cycles inside {[20:120]}; }) begin
             `uvm_fatal("TEST", "randomize() failed")
+        end
         repeat (wait_cycles) @(posedge s_vif.aclk);
         reset_dut(2, 6);
         wait fork;

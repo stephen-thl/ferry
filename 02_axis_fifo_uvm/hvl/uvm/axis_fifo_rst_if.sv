@@ -1,7 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO with AXI4-Stream ports
-// File    : axis_fifo_rst_if.sv
-//----------------------------------------------------
+`timescale 1ns/1ps
+
+// -----------------------------------------------------------------------------
+// axis_fifo_rst_if: drives both FIFO resets
+// -----------------------------------------------------------------------------
 // Drives both resets of the FIFO. tb_top uses it for the power-on reset;
 // tests get it from the config db ("rst_vif") to reset in the middle of
 // traffic.
@@ -9,7 +10,7 @@
 // pulse(): both resets go low together right away (asynchronous assert),
 // stay low for s_cycles / m_cycles edges of their own clock, then each is
 // released synchronously to its own clock. Returns once both are high.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 interface axis_fifo_rst_if (
     input logic s_aclk,

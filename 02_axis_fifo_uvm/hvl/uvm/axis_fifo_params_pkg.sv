@@ -1,7 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO with AXI4-Stream ports
-// File    : axis_fifo_params_pkg.sv
-//----------------------------------------------------
+`timescale 1ns/1ps
+
+// -----------------------------------------------------------------------------
+// axis_fifo_params_pkg: widths and DUT options shared by the testbench
+// -----------------------------------------------------------------------------
 // One place for every width and DUT option the testbench uses.
 //
 // The UVM classes hold a plain "virtual axis_if" (the interface's default
@@ -13,7 +14,7 @@
 // Configurations:
 //   default                 DATA_W = 8, ADDR_W = 4, no sideband
 //   +define+AXIS_SIDEBAND   DATA_W = 32, tkeep/tstrb/tuser/tid/tdest all on
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 package axis_fifo_params_pkg;
 

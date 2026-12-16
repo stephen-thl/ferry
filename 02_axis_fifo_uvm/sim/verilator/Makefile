@@ -96,7 +96,7 @@ ifeq ($(WAVE_FMT),fst)
 endif
 
 ifeq ($(WAVE_FMT),fst)
-  VL_TRACE = --trace-fst +define+FST
+  VL_TRACE = --trace-fst +define+VCD
 else ifeq ($(WAVE_FMT),vcd)
   # --trace-vcd on newer Verilator, --trace on older ones
   VL_TRACE = $(shell $(VERILATOR) --help 2>/dev/null | grep -q -- '--trace-vcd' && echo --trace-vcd || echo --trace) +define+VCD
@@ -136,7 +136,7 @@ RUN_ARGS = $(TB_RUN) +verilator+seed+$(SEED) +verilator+error+limit+100000 \
            $(PLUSARGS)
 
 sim: $(BIN)
-	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE) > sim.log 2>&1; cat sim.log
+	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE,+WAVEFILE=$(WAVE)) > sim.log 2>&1; cat sim.log
 	@grep -q "$(PASS_STR)" sim.log && echo ">>> PASS (seed $(SEED), waveform $(WAVE))" \
 	    || (echo ">>> FAIL, see sim.log"; exit 1)
 

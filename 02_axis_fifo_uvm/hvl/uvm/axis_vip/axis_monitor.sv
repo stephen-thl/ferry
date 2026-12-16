@@ -1,12 +1,12 @@
-//----------------------------------------------------
-// File    : axis_monitor.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_monitor: AXI4-Stream monitor (beats and resets)
+// -----------------------------------------------------------------------------
 // Publishes every completed transfer (tvalid && tready on a rising edge,
 // out of reset) on ap, and the first rising edge of each reset on rst_ap.
 // Both come from the same clocked loop, so a subscriber sees beats and
 // resets in the order they happened on this channel. Used by both agents;
 // it never drives anything.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_monitor extends uvm_monitor;
 

@@ -1,9 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO
-// File    : rd_monitor.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// rd_monitor: read monitor, accepted reads -> scoreboard
+// -----------------------------------------------------------------------------
 // Turns every accepted read into an rd_transaction for the scoreboard.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class rd_monitor;
 
@@ -19,8 +18,9 @@ class rd_monitor;
         this.rd_vif      = rd_vif;
         this.rd_txn_mail = rd_txn_mail;
 
-        if (!$value$plusargs("LOG_LEVEL=%d", log_level))
+        if (!$value$plusargs("LOG_LEVEL=%d", log_level)) begin
             log_level = 0;
+        end
     endfunction
 
     task run();

@@ -1,7 +1,6 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO
-// File    : scoreboard.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// scoreboard: data and flag checks against a C / SV reference model
+// -----------------------------------------------------------------------------
 // Checks the FIFO against a reference model fed by the two monitors.
 //
 // Reference model, chosen with +REF_MODEL=<c|sv|both> (default c):
@@ -26,7 +25,7 @@
 //        2-flop synchronizer, then the flag register), so e.g. a read side
 //        under continuous writes keeps seeing the count a few writes low.
 // Reset: either reset clears the model and drops queued transactions.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class scoreboard #(
     parameter DATASIZE     = 8,
@@ -75,8 +74,9 @@ class scoreboard #(
 
         ref_q_lock = new(1);
 
-        if (!$value$plusargs("REF_MODEL=%s", ref_model))
+        if (!$value$plusargs("REF_MODEL=%s", ref_model)) begin
             ref_model = "c";
+        end
         case (ref_model)
             "c"    : begin use_c = 1; use_sv = 0; end
             "sv"   : begin use_c = 0; use_sv = 1; end
@@ -88,9 +88,9 @@ class scoreboard #(
         model_reset();
     endfunction
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Reference model: the C model when it is used, else the SV queue
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     function void model_reset();
         if (use_c)  fifo_model_pkg::fifo_model_reset();
         if (use_sv) ref_q.delete();
@@ -126,10 +126,10 @@ class scoreboard #(
         return use_c ? c_data : sv_data;
     endfunction
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Main loop: write / read transactions, reset handling and the write /
     // read flag checks run in parallel
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     task run();
         fork
             // Write transactions
@@ -142,8 +142,9 @@ class scoreboard #(
                         $error("[   SCB] Write accepted while the model is full: %02h", wr_txn.wdata);
                         err_cnt++;
                     end
-                    else
+                    else begin
                         model_push(wr_txn.wdata);
+                    end
                 end
                 ref_q_lock.put(1);
             end
@@ -193,10 +194,10 @@ class scoreboard #(
         join
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Flag checks, on the falling edge after the DUT flags and the model have
     // both updated
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
 
     // One flag. must_set: its condition holds now. may_set: it would hold
     // without the other side's recent accesses.

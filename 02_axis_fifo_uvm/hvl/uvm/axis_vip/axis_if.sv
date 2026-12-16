@@ -1,7 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO with AXI4-Stream ports
-// File    : axis_if.sv
-//----------------------------------------------------
+`timescale 1ns/1ps
+
+// -----------------------------------------------------------------------------
+// axis_if: one AXI4-Stream channel
+// -----------------------------------------------------------------------------
 // One AXI4-Stream channel. The same interface is used for both DUT ports:
 //
 //   slave port  (s_*): the UVM source driver drives tvalid + payload,
@@ -12,7 +13,7 @@
 // Each signal therefore has exactly one driver in each instance. Drivers
 // write with nonblocking assignments right after a rising edge, so the DUT
 // and the monitors see stable values at the next rising edge.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 interface axis_if
     import axis_fifo_params_pkg::*;

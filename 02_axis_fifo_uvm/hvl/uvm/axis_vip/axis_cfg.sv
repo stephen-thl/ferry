@@ -1,11 +1,11 @@
-//----------------------------------------------------
-// File    : axis_cfg.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_agent_cfg: source / sink agent configurations
+// -----------------------------------------------------------------------------
 // Agent configurations. Source and sink share only the channel and the
 // active/passive switch; each role adds its own timing knobs. The knobs
 // are read by the drivers on every beat / cycle, so a test may change
 // them while traffic runs.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_agent_cfg extends uvm_object;
 
@@ -34,10 +34,12 @@ class axis_source_cfg extends axis_agent_cfg;
     endfunction
 
     function void check();
-        if (idle_pct > 100)
+        if (idle_pct > 100) begin
             `uvm_fatal("CFG", $sformatf("%s: idle_pct %0d > 100", get_name(), idle_pct))
-        if (idle_pct > 0 && max_idle == 0)
+        end
+        if (idle_pct > 0 && max_idle == 0) begin
             `uvm_fatal("CFG", $sformatf("%s: idle_pct %0d needs max_idle >= 1", get_name(), idle_pct))
+        end
     endfunction
 
 endclass
@@ -56,8 +58,9 @@ class axis_sink_cfg extends axis_agent_cfg;
     endfunction
 
     function void check();
-        if (ready_pct > 100)
+        if (ready_pct > 100) begin
             `uvm_fatal("CFG", $sformatf("%s: ready_pct %0d > 100", get_name(), ready_pct))
+        end
     endfunction
 
 endclass

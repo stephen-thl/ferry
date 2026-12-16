@@ -1,9 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO
-// File    : wr_monitor.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// wr_monitor: write monitor, accepted writes -> scoreboard
+// -----------------------------------------------------------------------------
 // Turns every accepted write into a wr_transaction for the scoreboard.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class wr_monitor;
 
@@ -19,8 +18,9 @@ class wr_monitor;
         this.wr_vif      = wr_vif;
         this.wr_txn_mail = wr_txn_mail;
 
-        if (!$value$plusargs("LOG_LEVEL=%d", log_level))
+        if (!$value$plusargs("LOG_LEVEL=%d", log_level)) begin
             log_level = 0;
+        end
     endfunction
 
     task run();

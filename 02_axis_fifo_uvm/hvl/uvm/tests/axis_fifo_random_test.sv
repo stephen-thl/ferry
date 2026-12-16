@@ -1,13 +1,13 @@
-//----------------------------------------------------
-// File    : axis_fifo_random_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_random_test: fully random traffic
+// -----------------------------------------------------------------------------
 // Fully random traffic: n_rounds rounds (+ROUNDS=<n>, default 8), each with
 // its own randomized source and sink settings:
 //   packets 5..15 of lo..hi beats (1 <= lo <= hi <= 4*DEPTH),
 //   source idle 0..80 % with gaps up to 1..16 cycles,
 //   sink ready 10..100 %, max stall 0 (none) or 1..32 cycles.
 // Run it with many seeds and clock ratios (see sim/common/testlist.txt).
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_random_test extends axis_fifo_base_test;
 

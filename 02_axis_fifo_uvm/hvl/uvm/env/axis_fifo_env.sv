@@ -1,13 +1,13 @@
-//----------------------------------------------------
-// File    : axis_fifo_env.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_env: UVM environment: two agents and the scoreboard
+// -----------------------------------------------------------------------------
 // s_agt : source agent on the DUT's slave port (s_aclk)
 // m_agt : sink agent on the DUT's master port (m_aclk)
 // scb   : end-to-end scoreboard
 //
 // The test puts both agent cfgs (with their virtual interfaces) in the
 // config db as "s_cfg" / "m_cfg".
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_env extends uvm_env;
 
@@ -26,10 +26,12 @@ class axis_fifo_env extends uvm_env;
 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        if (!uvm_config_db #(axis_source_cfg)::get(this, "", "s_cfg", s_cfg))
+        if (!uvm_config_db #(axis_source_cfg)::get(this, "", "s_cfg", s_cfg)) begin
             `uvm_fatal("NOCFG", "s_cfg not set for the env")
-        if (!uvm_config_db #(axis_sink_cfg)::get(this, "", "m_cfg", m_cfg))
+        end
+        if (!uvm_config_db #(axis_sink_cfg)::get(this, "", "m_cfg", m_cfg)) begin
             `uvm_fatal("NOCFG", "m_cfg not set for the env")
+        end
 
         uvm_config_db #(axis_source_cfg)::set(this, "s_agt", "cfg", s_cfg);
         uvm_config_db #(axis_sink_cfg)::set(this, "m_agt", "cfg", m_cfg);

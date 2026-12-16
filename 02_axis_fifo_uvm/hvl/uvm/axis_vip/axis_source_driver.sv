@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_source_driver.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_source_driver: AXI4-Stream source driver (tvalid + payload)
+// -----------------------------------------------------------------------------
 // Takes beats from the sequencer and drives tvalid + payload:
 //   - before each beat, idles for a gap drawn from cfg.idle_pct / max_idle
 //   - holds tvalid and the payload until the edge where tready is high
@@ -14,7 +14,7 @@
 //   - the next packet waits for the release and is sent from its first beat
 // Dropped items are still item_done()'d, so the sequence never stalls.
 // Outputs change with nonblocking assignments right after a rising edge.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_source_driver extends uvm_driver #(axis_item);
 
@@ -71,7 +71,8 @@ class axis_source_driver extends uvm_driver #(axis_item);
                 in_packet = 0;
                 discard   = 1;
                 drop(req);
-            end else begin
+            end
+            else begin
                 in_packet = !req.tlast;
             end
 

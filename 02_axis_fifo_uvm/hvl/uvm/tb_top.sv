@@ -1,7 +1,8 @@
-//----------------------------------------------------
-// Project : Asynchronous FIFO with AXI4-Stream ports
-// File    : tb_top.sv
-//----------------------------------------------------
+`timescale 1ns/1ps
+
+// -----------------------------------------------------------------------------
+// tb_top: UVM top: clocks, resets, DUT, run_test()
+// -----------------------------------------------------------------------------
 // UVM top: clocks, resets, the DUT, two axis_if instances, run_test().
 //
 //   s_aclk : 10 ns (100 MHz), slave port  -- override with +S_PERIOD_PS=<ps>
@@ -12,11 +13,9 @@
 // to their own clock (axis_fifo_rst_if); a test can reset again later
 // through the "rst_vif" virtual interface.
 //
-// Waveform: +define+VCD -> tb_top.vcd (Verilator), +define+FSDB -> novas.fsdb
-// (VCS). +NO_WAVE skips the dump.
-//----------------------------------------------------
-
-`timescale 1ns/1ps
+// Waveform: +define+FSDB -> tb_top.fsdb (VCS), +define+VCD -> tb_top.vcd
+// (Verilator). +NO_WAVE skips the dump, +WAVEFILE=<name> renames it.
+// -----------------------------------------------------------------------------
 
 module tb_top;
 
@@ -26,9 +25,9 @@ module tb_top;
     import axis_fifo_params_pkg::*;
     import axis_fifo_test_pkg::*;
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Clocks
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     logic s_aclk = 1'b0;
     logic m_aclk = 1'b0;
 
@@ -48,29 +47,32 @@ module tb_top;
         join_none
     end
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Resets
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // power-on reset here; tests can pulse it again through "rst_vif"
     axis_fifo_rst_if rst_if (.s_aclk(s_aclk), .m_aclk(m_aclk));
 
-    wire s_aresetn = rst_if.s_aresetn;
-    wire m_aresetn = rst_if.m_aresetn;
+    logic s_aresetn;
+    logic m_aresetn;
+
+    assign s_aresetn = rst_if.s_aresetn;
+    assign m_aresetn = rst_if.m_aresetn;
 
     initial rst_if.pulse(4, 4);
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // Interfaces
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     axis_if s_if (.aclk(s_aclk), .aresetn(s_aresetn));
     axis_if m_if (.aclk(m_aclk), .aresetn(m_aresetn));
 
     logic s_almost_full;
     logic m_almost_empty;
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // DUT
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     axis_async_fifo #(
         .DATA_W  (DATA_W),
         .ADDR_W  (ADDR_W),
@@ -83,7 +85,7 @@ module tb_top;
         .ID_W    (ID_W),
         .DEST_EN (DEST_EN),
         .DEST_W  (DEST_W)
-    ) dut (
+    ) u_dut (
         .s_aclk         (s_aclk),
         .s_aresetn      (s_aresetn),
         .s_axis_tvalid  (s_if.tvalid),
@@ -111,9 +113,9 @@ module tb_top;
         .m_almost_empty (m_almost_empty)
     );
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // UVM
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     initial begin
         uvm_config_db #(virtual axis_if)::set(null, "uvm_test_top", "s_vif", s_if);
         uvm_config_db #(virtual axis_if)::set(null, "uvm_test_top", "m_vif", m_if);
@@ -121,20 +123,28 @@ module tb_top;
         run_test();
     end
 
-    //--------------------------------------------------
-    // Waveform
-    //--------------------------------------------------
-`ifdef VCD
+    // -------------------------------------------------------------------------
+    // Waveform: FSDB with +define+FSDB (VCS + Verdi), VCD with +define+VCD
+    // (Verilator + Surfer). +NO_WAVE skips the dump; +WAVEFILE=<name> sets the
+    // file (default tb_top.fsdb / tb_top.vcd).
+    // -------------------------------------------------------------------------
     initial begin
+        string wavefile;
         if (!$test$plusargs("NO_WAVE")) begin
-            $dumpfile("tb_top.vcd");
+`ifdef FSDB
+            if (!$value$plusargs("WAVEFILE=%s", wavefile)) begin
+                wavefile = "tb_top.fsdb";
+            end
+            $fsdbDumpfile(wavefile);
+            $fsdbDumpvars(0, tb_top, "+all");
+`elsif VCD
+            if (!$value$plusargs("WAVEFILE=%s", wavefile)) begin
+                wavefile = "tb_top.vcd";
+            end
+            $dumpfile(wavefile);
             $dumpvars(0, tb_top);
+`endif
         end
     end
-`elsif FSDB
-    initial begin
-        if (!$test$plusargs("NO_WAVE")) $fsdbDumpvars(0, tb_top);
-    end
-`endif
 
 endmodule

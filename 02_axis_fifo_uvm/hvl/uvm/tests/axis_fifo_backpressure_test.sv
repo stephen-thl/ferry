@@ -1,13 +1,13 @@
-//----------------------------------------------------
-// File    : axis_fifo_backpressure_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_backpressure_test: slow and bursty sinks
+// -----------------------------------------------------------------------------
 // Slow and bursty sinks against different sources:
 //   1. slow source (idle 90 %, gaps up to 16 cycles) + sink ready 10 %:
 //      long sink stalls while the FIFO holds only a few beats
 //   2. fast source + sink ready 10 %: long stalls with the FIFO high / full
 //   3. fast source + sink ready 50 %, never low for more than 4 cycles
 // Closes: sink stall short / long / huge at every fill level.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_backpressure_test extends axis_fifo_base_test;
 

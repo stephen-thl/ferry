@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_fifo_scoreboard.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_scoreboard: end-to-end scoreboard
+// -----------------------------------------------------------------------------
 // End-to-end check of the FIFO: every beat accepted on the slave port must
 // come out of the master port, in order and equal (axis_item::compare) to
 // what the reference model predicts.
@@ -23,7 +23,7 @@
 //     expect_pkt_len and every such packet must have exactly that length,
 //     i.e. the source dropped the packet the reset cut and restarted on a
 //     packet boundary
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 `uvm_analysis_imp_decl(_s)
 `uvm_analysis_imp_decl(_m)
@@ -98,13 +98,16 @@ class axis_fifo_scoreboard extends uvm_scoreboard;
         t_push = push_times.pop_front();
 
         n_checked++;
-        if (t_push >= $time)
+        if (t_push >= $time) begin
             `uvm_error("SCB", $sformatf("beat %0d popped at %0t but pushed at %0t", n_checked, $time, t_push))
-        if (!it.compare(exp))
+        end
+        if (!it.compare(exp)) begin
             `uvm_error("SCB", $sformatf("beat %0d mismatch\n  expected: %s\n  actual  : %s",
                                         n_checked, exp.convert2string(), it.convert2string()))
-        else
+        end
+        else begin
             `uvm_info("SCB", $sformatf("beat %0d ok: %s", n_checked, it.convert2string()), UVM_HIGH)
+        end
 
         if (it.tlast) n_packets_checked++;
         check_post_reset_packet(it);
@@ -115,17 +118,20 @@ class axis_fifo_scoreboard extends uvm_scoreboard;
         m_pkt_len++;
         if (!it.tlast) return;
         post_reset_pkt_lens.push_back(m_pkt_len);
-        if (expect_pkt_len != 0 && m_pkt_len != expect_pkt_len)
+        if (expect_pkt_len != 0 && m_pkt_len != expect_pkt_len) begin
             `uvm_error("SCB", $sformatf("first packet after reset has %0d beats, expected a whole packet of %0d",
                                         m_pkt_len, expect_pkt_len))
-        else
+        end
+        else begin
             `uvm_info("SCB", $sformatf("first packet after reset: %0d beats", m_pkt_len), UVM_MEDIUM)
+        end
         after_reset = 0;
     endfunction
 
     function void write_rst(bit r);
-        if (pending() != 0)
+        if (pending() != 0) begin
             `uvm_info("SCB", $sformatf("reset: %0d beats in flight dropped", pending()), UVM_MEDIUM)
+        end
         expected.delete();
         push_times.delete();
         after_reset = 1;
@@ -133,10 +139,12 @@ class axis_fifo_scoreboard extends uvm_scoreboard;
     endfunction
 
     function void check_phase(uvm_phase phase);
-        if (pending() != 0)
+        if (pending() != 0) begin
             `uvm_error("SCB", $sformatf("%0d accepted beats never came out of the FIFO", pending()))
-        if (n_checked == 0)
+        end
+        if (n_checked == 0) begin
             `uvm_warning("SCB", "no beats were checked")
+        end
     endfunction
 
     function void report_phase(uvm_phase phase);

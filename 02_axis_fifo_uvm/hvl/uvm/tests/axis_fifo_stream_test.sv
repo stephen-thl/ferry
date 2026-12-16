@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_fifo_stream_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_stream_test: full-rate streaming
+// -----------------------------------------------------------------------------
 // Full-rate streaming: source never idle, sink always ready.
 //   1. 40 one-beat packets back to back
 //   2. 10 packets of exactly DEPTH beats, then 10 of DEPTH+1..2*DEPTH
@@ -10,7 +10,7 @@
 // With the default clocks the write side is faster, so the FIFO also
 // fills up with the sink always ready; run with a slow write clock to keep
 // it near empty instead.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_stream_test extends axis_fifo_base_test;
 

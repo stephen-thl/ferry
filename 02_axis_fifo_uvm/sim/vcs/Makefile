@@ -8,7 +8,7 @@
 #   make sim_bug           same, with +bug_ready (expected FAIL)  -> sim_bug.log
 #   make regress           run every seed in SEEDS               -> regress/*.log
 #   make regress_all       every entry of TESTLIST + sim_bug -> regress/summary.txt
-#   make wave              open novas.fsdb in Verdi
+#   make wave              open tb_top.fsdb in Verdi
 #   make wave_bug          open bug.fsdb in Verdi
 #   make clean             remove everything this flow produced
 #
@@ -95,13 +95,13 @@ compile: $(BIN)
 RUN_ARGS = $(TB_RUN) +ntb_random_seed=$(SEED) $(PLUSARGS)
 
 sim: $(BIN)
-	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE) -l sim.log
-	@grep -q "$(PASS_STR)" sim.log && echo ">>> PASS (seed $(SEED), waveform novas.fsdb)" \
+	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE,+WAVEFILE=tb_top.fsdb) -l sim.log
+	@grep -q "$(PASS_STR)" sim.log && echo ">>> PASS (seed $(SEED), waveform tb_top.fsdb)" \
 	    || (echo ">>> FAIL, see sim.log"; exit 1)
 
 # bug run: expected to FAIL; waveform goes to bug.fsdb
 sim_bug: $(BIN)
-	-$(BIN) $(RUN_ARGS) +bug_ready +fsdbfile+bug.fsdb -l sim_bug.log
+	-$(BIN) $(RUN_ARGS) +bug_ready +WAVEFILE=bug.fsdb -l sim_bug.log
 	@grep -q "$(PASS_STR)" sim_bug.log && (echo ">>> bug NOT detected, see sim_bug.log"; exit 1) \
 	    || echo ">>> bug detected as expected (sim_bug.log)"
 
@@ -123,8 +123,8 @@ regress_all:
 # Waveform
 # -----------------------------------------------------------------------------
 wave:
-	@test -f novas.fsdb || (echo "novas.fsdb not found, run 'make sim' first"; exit 1)
-	$(VERDI) -sv -dbdir $(BIN).daidir -ssf novas.fsdb -nologo &
+	@test -f tb_top.fsdb || (echo "tb_top.fsdb not found, run 'make sim' first"; exit 1)
+	$(VERDI) -sv -dbdir $(BIN).daidir -ssf tb_top.fsdb -nologo &
 
 wave_bug:
 	@test -f bug.fsdb || (echo "bug.fsdb not found, run 'make sim_bug' first"; exit 1)

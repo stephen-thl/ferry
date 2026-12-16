@@ -40,7 +40,7 @@ VCS   = $(VCS_HOME)/bin/vcs
 VERDI = $(VERDI_HOME)/bin/verdi
 
 VCS_FLAGS = -full64 -sverilog -debug_access+all -kdb +vcs+lic+wait \
-            -override_timescale=1ns/10ps +define+FSDB +define+BUG_INJECT $(DEFINES)
+            -timescale=1ns/1ps +define+FSDB +define+BUG_INJECT $(DEFINES)
 
 RUN_ARGS = +REF_MODEL=$(REF_MODEL) +LOG_LEVEL=$(LOG_LEVEL) $(PLUSARGS)
 
@@ -53,7 +53,7 @@ $(BIN): $(SRCS) $(COMMON)/rtl.f $(COMMON)/tb.f
 	    ../../hvl/dpi/fifo_model.c -l compile.log
 
 sim: $(BIN)
-	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE) +fsdbfile+$(WAVE) -l sim.log
+	$(BIN) $(RUN_ARGS) $(if $(filter 1,$(NO_WAVE)),+NO_WAVE,+WAVEFILE=$(WAVE)) -l sim.log
 	@grep -q "TEST PASSED" sim.log && echo ">>> PASS (REF_MODEL=$(REF_MODEL))" \
 	    || (echo ">>> FAIL (REF_MODEL=$(REF_MODEL)), see sim.log"; exit 1)
 

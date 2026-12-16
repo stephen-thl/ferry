@@ -1,9 +1,9 @@
-//----------------------------------------------------
-// File    : axis_sink_agent.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_sink_agent: AXI4-Stream sink agent
+// -----------------------------------------------------------------------------
 // Drives tready: monitor, plus the sink driver when active.
 // The cfg comes from the config db as "cfg".
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_sink_agent extends uvm_agent;
 
@@ -19,10 +19,12 @@ class axis_sink_agent extends uvm_agent;
 
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        if (!uvm_config_db #(axis_sink_cfg)::get(this, "", "cfg", cfg))
+        if (!uvm_config_db #(axis_sink_cfg)::get(this, "", "cfg", cfg)) begin
             `uvm_fatal("NOCFG", "axis_sink_cfg not set for the agent")
-        if (cfg.vif == null)
+        end
+        if (cfg.vif == null) begin
             `uvm_fatal("NOVIF", "axis_sink_cfg.vif is null")
+        end
         cfg.check();
 
         mon     = axis_monitor::type_id::create("mon", this);

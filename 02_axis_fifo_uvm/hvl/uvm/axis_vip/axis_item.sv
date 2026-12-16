@@ -1,13 +1,13 @@
-//----------------------------------------------------
-// File    : axis_item.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_item: one AXI4-Stream beat
+// -----------------------------------------------------------------------------
 // One AXI4-Stream beat: the payload that crosses the channel, nothing else.
 // Source timing lives in axis_source_cfg.
 //
 // Two beats are equal when every field matches. Sideband fields the DUT
 // does not carry are still randomized; the scoreboard replaces them with
 // their AXI4-Stream defaults before the compare.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_item extends uvm_sequence_item;
 

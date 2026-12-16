@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_fifo_base_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_base_test: base test: env, cfgs, drain and pass / fail report
+// -----------------------------------------------------------------------------
 // Builds the env and the two agent cfgs, then in run_phase:
 //   1. waits until both resets are released (tb_top resets at time 0)
 //   2. run_traffic()  -- overridden by each test
@@ -15,7 +15,7 @@
 // full and the source is stalled) and wait_drained().
 //
 // Plusargs: +PRINT_TOPOLOGY  print the testbench topology
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_base_test extends uvm_test;
 
@@ -40,12 +40,15 @@ class axis_fifo_base_test extends uvm_test;
     function void build_phase(uvm_phase phase);
         super.build_phase(phase);
 
-        if (!uvm_config_db #(virtual axis_if)::get(this, "", "s_vif", s_vif))
+        if (!uvm_config_db #(virtual axis_if)::get(this, "", "s_vif", s_vif)) begin
             `uvm_fatal("NOVIF", "s_vif not set by tb_top")
-        if (!uvm_config_db #(virtual axis_if)::get(this, "", "m_vif", m_vif))
+        end
+        if (!uvm_config_db #(virtual axis_if)::get(this, "", "m_vif", m_vif)) begin
             `uvm_fatal("NOVIF", "m_vif not set by tb_top")
-        if (!uvm_config_db #(virtual axis_fifo_rst_if)::get(this, "", "rst_vif", rst_vif))
+        end
+        if (!uvm_config_db #(virtual axis_fifo_rst_if)::get(this, "", "rst_vif", rst_vif)) begin
             `uvm_fatal("NOVIF", "rst_vif not set by tb_top")
+        end
 
         s_cfg     = axis_source_cfg::type_id::create("s_cfg");
         s_cfg.vif = s_vif;
@@ -61,8 +64,9 @@ class axis_fifo_base_test extends uvm_test;
     endfunction
 
     function void end_of_elaboration_phase(uvm_phase phase);
-        if ($test$plusargs("PRINT_TOPOLOGY"))
+        if ($test$plusargs("PRINT_TOPOLOGY")) begin
             uvm_top.print_topology();
+        end
     endfunction
 
     task run_phase(uvm_phase phase);
@@ -75,9 +79,9 @@ class axis_fifo_base_test extends uvm_test;
         phase.drop_objection(this);
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // helpers for the tests
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
 
     virtual task run_traffic();
     endtask
@@ -134,8 +138,9 @@ class axis_fifo_base_test extends uvm_test;
             if (s_vif.aresetn && s_vif.tvalid && !s_vif.tready) run++;
             else                                                 run = 0;
         end
-        if (run < n)
+        if (run < n) begin
             `uvm_error("TEST", $sformatf("no backpressure of %0d cycles within %0d cycles: the FIFO never filled up", n, limit))
+        end
     endtask
 
     // every accepted beat has come out and the master port has been quiet
@@ -155,9 +160,9 @@ class axis_fifo_base_test extends uvm_test;
         end
     endtask
 
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     // result
-    //--------------------------------------------------
+    // -------------------------------------------------------------------------
     function void report_phase(uvm_phase phase);
         uvm_report_server svr = uvm_report_server::get_server();
         int unsigned n_bad = svr.get_severity_count(UVM_ERROR) + svr.get_severity_count(UVM_FATAL);
@@ -166,7 +171,8 @@ class axis_fifo_base_test extends uvm_test;
             `uvm_info("RESULT", "************************", UVM_NONE)
             `uvm_info("RESULT", "       TEST PASSED      ", UVM_NONE)
             `uvm_info("RESULT", "************************", UVM_NONE)
-        end else begin
+        end
+        else begin
             `uvm_info("RESULT", "************************", UVM_NONE)
             `uvm_info("RESULT", $sformatf("  TEST FAILED (%0d errors)", n_bad), UVM_NONE)
             `uvm_info("RESULT", "************************", UVM_NONE)

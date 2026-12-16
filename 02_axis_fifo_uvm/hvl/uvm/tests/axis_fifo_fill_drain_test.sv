@@ -1,6 +1,6 @@
-//----------------------------------------------------
-// File    : axis_fifo_fill_drain_test.sv
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
+// axis_fifo_fill_drain_test: fill to full, drain to empty
+// -----------------------------------------------------------------------------
 // Full and empty, on purpose:
 //   1. sink stopped, source bursts 2*DEPTH beats: the FIFO takes DEPTH
 //      beats back to back, goes full and the source waits (long
@@ -10,7 +10,7 @@
 //   3. fill to just below full (DEPTH-1 beats), then drain
 // Closes: full / full release, DEPTH-long write and read bursts, pops at
 // level DEPTH after a long stall, full -> empty.
-//----------------------------------------------------
+// -----------------------------------------------------------------------------
 
 class axis_fifo_fill_drain_test extends axis_fifo_base_test;
 
@@ -30,7 +30,8 @@ class axis_fifo_fill_drain_test extends axis_fifo_base_test;
         if (beats < DEPTH) begin
             send_packets(.n_packets(1), .min_len(beats), .max_len(beats));
             set_sink(drain_pct);
-        end else begin
+        end
+        else begin
             fork
                 send_packets(.n_packets(1), .min_len(beats), .max_len(beats));
             join_none

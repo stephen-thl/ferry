@@ -1,36 +1,36 @@
 # macOS
 .DS_Store
 
-# ---- simulation outputs (*/sim/vcs, */sim/verilator) -------------------------
+# ---- simulation outputs (sim/vcs, sim/verilator) ----------------------------
 # logs and waveforms
 *.log
 *.vcd
 *.fst
 *.fsdb
+*.vpd
 
 # Verilator
 obj_dir/
 
 # VCS + Verdi
 simv
-simv_*
+simv*
 *.daidir/
 csrc/
 DVEfiles/
 verdiLog/
 ucli.key
 vc_hdrs.h
+tr_db.log
 novas.conf
 novas.rc
 novas_dump.log
 verdi_config_file
 
-# regression results (02: make regress / regress_all)
+# regression and coverage outputs
 regress/
-
-# coverage outputs (full project only; kept here in case coverage comes back)
 *.vdb/
-urgReport/
+urgReport*/
 vdCovLog/
 cov_annotated/
 coverage*.dat
